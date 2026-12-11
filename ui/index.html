@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PANPA Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div>
+        <strong>PANPA Studio</strong>
+        <span>Android APK Builder</span>
+      </div>
+    </div>
+    <div class="project-name"><span class="live-dot"></span> Yeni Android uygulaması</div>
+    <div class="top-actions">
+      <button class="button button-quiet" id="open-code">Kod dosyası aç</button>
+      <input id="file-picker" type="file" accept=".kt,text/plain" hidden>
+      <button class="button button-quiet" id="save-code">Kodu indir</button>
+      <button class="button button-quiet" id="ai-toggle" aria-expanded="false">AI Yardımcı</button>
+      <button class="button button-primary" id="build-button">
+        <span class="play-icon">▶</span> Derle ve önizle
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor-panel">
+      <div class="panel-heading editor-heading">
+        <div class="tab"><span class="kotlin-icon">K</span> MainActivity.kt <span class="tab-close">×</span></div>
+        <div class="editor-tools">
+          <span class="language-chip">Kotlin</span>
+          <button class="completion-trigger" id="completion-trigger" title="Bekleyen kod için AI önerisi iste (Ctrl+Shift+Space)">AI tamamla</button>
+          <span class="save-state" id="save-state">Yerel taslak</span>
+        </div>
+      </div>
+      <div class="editor-hint">
+        <span class="hint-icon">i</span>
+        <code>package com.panpa.generated</code> ve <code>MainActivity</code> içeren Kotlin dosyanı yapıştır.
+        Kod bu Mac’te kalır.
+      </div>
+      <div class="code-area">
+        <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
+        <div class="code-editor-wrap">
+          <pre id="syntax-layer" aria-hidden="true"><code id="syntax-code"></code></pre>
+          <textarea id="code-editor" aria-label="Kotlin kod editörü" spellcheck="false"
+            autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        </div>
+      </div>
+      <div class="completion-preview" id="completion-preview" hidden>
+        <div class="completion-preview-heading">
+          <span id="completion-status">AI önerisi</span>
+          <div>
+            <button type="button" class="completion-dismiss" id="completion-dismiss">Yoksay</button>
+            <button type="button" class="completion-accept" id="completion-accept">Tab ile ekle</button>
+          </div>
+        </div>
+        <pre id="completion-text"></pre>
+      </div>
+      <div class="editor-footer">
+        <span id="cursor-position">Ln 1, Col 1</span>
+        <span id="code-size">UTF-8 · 0 satır</span>
+      </div>
+    </section>
+
+    <aside class="ai-panel" id="ai-panel" aria-label="AI kod yardımcısı" hidden>
+      <div class="panel-heading ai-heading">
+        <div class="ai-title"><span class="ai-spark">✦</span> AI Yardımcısı</div>
+        <select id="ai-model" aria-label="AI modeli" disabled>
+          <option>Modeller yükleniyor…</option>
+        </select>
+      </div>
+      <div class="ai-provider-note">
+        <span class="status-dot" id="ai-provider-dot"></span>
+        <span id="ai-provider-name">AI sağlayıcısı</span>
+        <span>·</span>
+        <span id="ai-privacy-notice">Sağlayıcı bilgisi yükleniyor</span>
+      </div>
+      <div class="ai-quick-actions">
+        <button type="button" data-ai-prompt="Bu Kotlin dosyasını adım adım açıkla.">Kodu açıkla</button>
+        <button type="button" data-ai-prompt="Bu Kotlin kodundaki olası hataları ve iyileştirmeleri bul. Önerileri kısa ve somut ver.">Hataları incele</button>
+      </div>
+      <div class="ai-messages" id="ai-messages" aria-live="polite">
+        <div class="ai-message ai-assistant">Kotlin kodun hakkında soru sorabilir veya seçili bölümü incelememi isteyebilirsin.</div>
+      </div>
+      <form class="ai-form" id="ai-form">
+        <textarea id="ai-input" rows="3" maxlength="2000" placeholder="Kodla ilgili bir şey sor…"></textarea>
+        <div class="ai-form-footer">
+          <span id="ai-status">Yerel model hazır olduğunda yanıtlar burada görünür.</span>
+          <button type="submit" class="ai-send" id="ai-send">Gönder</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="preview-panel">
+      <div class="panel-heading preview-heading">
+        <div class="preview-title"><span class="phone-icon">▯</span> Cihaz önizlemesi</div>
+        <div class="device-select"><span class="android-dot"></span> Pixel · Android 16 <span class="chevron">⌄</span></div>
+      </div>
+      <div class="preview-stage">
+        <div class="phone-frame">
+          <div class="phone-camera"></div>
+          <div class="phone-screen">
+            <div class="preview-placeholder" id="preview-placeholder">
+              <div class="placeholder-icon">▯</div>
+              <strong>Sanal telefon hazır</strong>
+              <span>Kodunu derleyince uygulama burada açılacak.</span>
+              <span class="device-state" id="device-state">Emülatör ilk derlemede başlatılır</span>
+            </div>
+            <img id="phone-screen" alt="Android emülatör ekranı" hidden>
+          </div>
+          <div class="phone-home-indicator"></div>
+        </div>
+      </div>
+      <div class="preview-controls">
+        <span id="preview-status"><span class="status-dot"></span> Henüz derlenmedi</span>
+        <button class="icon-button" id="refresh-preview" title="Ekranı yenile" aria-label="Ekranı yenile">↻</button>
+        <button class="icon-button" id="stop-emulator" title="Sanal telefonu kapat" aria-label="Sanal telefonu kapat">⏻</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="console-panel">
+    <div class="console-heading">
+      <div><span class="console-icon">›_</span> Derleme çıktısı <span class="console-count" id="log-count">0</span></div>
+      <div class="console-actions">
+        <span class="build-status" id="build-status">Hazır</span>
+        <button class="button button-download" id="download-apk" disabled>APK indir</button>
+        <button class="clear-button" id="clear-log">Temizle</button>
+      </div>
+    </div>
+    <pre class="console-output" id="console-output"><span class="log-muted">Derleme çıktısı ve hatalar burada görünecek.
+Kısayol: ⌘ Enter ile derle ve önizle.</span></pre>
+  </section>
+
+  <footer class="statusbar">
+    <span><span class="status-dot status-green"></span> Yalnızca bu Mac’te çalışır</span>
+    <span>JDK 17 <b>·</b> Android API 36 <b>·</b> Kotlin</span>
+    <span id="footer-state">Kaynak dosyası yerel projeye kaydedilir</span>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
