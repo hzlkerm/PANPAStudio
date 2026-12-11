@@ -1,0 +1,60 @@
+# Python runtime and local editor files
+__pycache__/
+*.py[cod]
+.DS_Store
+.idea/
+.vscode/
+.venv/
+venv/
+
+# Local settings, credentials, and certificates
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+local.properties
+**/local.properties
+*.pem
+*.crt
+*.cer
+*.der
+*.p7b
+*.p12
+*.pfx
+*.p8
+*.key
+*.jks
+*.keystore
+google-services.json
+credentials.json
+
+# Android and Gradle generated files
+.gradle/
+.kotlin/
+**/build/
+project/local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Local AI model weights and caches
+.ollama/
+models/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# Logs, temporary files, and archives
+*.log
+*.tmp
+*.bak
+*.backup
+*.old
+*.orig
+*.swp
+dist/
